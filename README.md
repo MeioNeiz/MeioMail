@@ -2,7 +2,7 @@
 
 Forever's mailbox stopped filling in the subject, so Send stays grey until you type one. Meio Mail fills it from the item or gold again, and keeps every mail you send beside the mailbox: who to, items, gold and when. Sent gold to the wrong alt, or can't remember if you paid? It's in the list.
 
-For WoW Forever.
+For WoW Forever. Does one job: the mail you send.
 
 ![Before: the mailbox's Send tab with Linen Cloth attached, an empty subject and Send greyed
 out; with Meio Mail, the subject reads Linen Cloth (20), Send works, and a list of the mail
@@ -28,7 +28,7 @@ send those mats?" or "how much did I give my alt?".
 
 Sent mail only. Works alongside Postal and its ports.
 
-Settings: Esc > Options > AddOns > MeioMail, or `/meiomail`.
+Settings: Esc > Options > AddOns > MeioMail, or `/meiomail`. New extras start off.
 
 - `/sent`: the mail you sent, in chat
 - `/meiomail panel on|off`: the list beside the mailbox
