@@ -16,7 +16,8 @@ send those mats?" or "how much did I give my alt?".
 
 - Each row looks like a mailbox row: the item's icon and count, who it went to, money and
   C.O.D., and when you sent it
-- Hover a row for everything in it: subject, each item and count, money
+- Hover a row for everything in it: subject, each item and count, money, and the total you
+  sent that person: mails, gold and items
 - Click a row to put that name in To again (handy for long "First Last" names)
 - Prev and Next (or the mouse wheel) page back through older mail
 - Recent, above the list: everyone you mailed lately, once each; pick a name to fill To

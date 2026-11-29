@@ -70,6 +70,21 @@ function M.To(m)
   return n
 end
 
+-- everything in the log to one person (any of your characters): mails, money, items
+function M.Totals(to)
+  local key, t = to:lower(), { mails = 0, money = 0, items = 0 }
+  for _, m in ipairs(M.db.sent) do
+    if M.To(m):lower() == key then
+      t.mails, t.money = t.mails + 1, t.money + m.money
+      for _, it in ipairs(m.items) do t.items = t.items + it.count end
+    end
+  end
+  local list = M.db.sent
+  -- a full log has dropped mail younger than 30 days: say where it starts
+  if #list >= KEEP then t.since = list[#list].at end
+  return t
+end
+
 function M.Contents(m)
   local parts = {}
   if #m.items == 1 then

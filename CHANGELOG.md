@@ -1,5 +1,10 @@
 # Meio Mail
 
+## 1.3.0
+
+- Hover a sent row for the total you sent that person: how many mails, the gold and the items
+  (from all your characters, last 30 days)
+
 ## 1.2.0
 
 - Recent, above the sent list: everyone you mailed lately, once each (up to 15), with how

@@ -32,6 +32,16 @@ local function Tooltip(row)
   local sent = M.When(m.at, time())
   if m.from ~= UnitName("player") then sent = sent .. " from " .. m.from end
   GameTooltip:AddDoubleLine(Label("Sent"), sent, nil, nil, nil, SOFT, SOFT, SOFT)
+  local t = M.Totals(M.To(m))
+  if t.mails > 1 then
+    local parts = { t.mails .. " mails" }
+    if t.money > 0 then parts[#parts + 1] = M.Coins(t.money) end
+    if t.items > 0 then parts[#parts + 1] = t.items == 1 and "1 item" or t.items .. " items" end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddDoubleLine(Label("All to " .. M.To(m)), table.concat(parts, ", "))
+    GameTooltip:AddLine(t.since and ("since " .. M.When(t.since, time())) or "in the last 30 days",
+      SOFT, SOFT, SOFT)
+  end
   GameTooltip:AddLine("Click to mail " .. M.To(m) .. " again", 0, 1, 0)
   GameTooltip:Show()
 end
