@@ -5,6 +5,7 @@ local _, M = ...
 local WIDTH = 332
 local ROW_H = 45
 local TOP, BOTTOM = 60, 52
+local RECENT_MAX = 15
 -- Blizzard's colour for read mail in the Inbox
 local SOFT = 0.75
 
@@ -36,13 +37,70 @@ local function Tooltip(row)
 end
 
 -- the subject is left to the player (or Subject.lua once an item goes in)
-local function MailAgain(row)
-  local m = row.mail
-  if not (m and SendMailNameEditBox) then return end
-  SendMailNameEditBox:SetText(M.To(m))
+local function FillTo(name)
+  if not SendMailNameEditBox then return end
+  SendMailNameEditBox:SetText(name)
   SendMailNameEditBox:SetCursorPosition(0)
   if SendMailSubjectEditBox then SendMailSubjectEditBox:SetFocus() end
   if SendMailFrame_Update then SendMailFrame_Update() end
+end
+
+local function MailAgain(row)
+  if row.mail then FillTo(M.To(row.mail)) end
+end
+
+-- everyone mailed, newest first, once each: the log keeps 50, the rows show a page
+function M.Recent()
+  local list, seen = {}, {}
+  for _, m in ipairs(M.db.sent) do
+    local to = M.To(m)
+    local key = to:lower()
+    if seen[key] then
+      seen[key].count = seen[key].count + 1
+    elseif #list < RECENT_MAX then
+      seen[key] = { name = to, count = 1, at = m.at }
+      list[#list + 1] = seen[key]
+    end
+  end
+  return list
+end
+
+local function RecentMenu(owner, root)
+  local list = M.Recent()
+  root:CreateTitle("Mail again")
+  if #list == 0 then root:CreateTitle(Soft("Mail you send shows here.")) end
+  local now = time()
+  for _, r in ipairs(list) do
+    local more = r.count > 1 and (" x" .. r.count) or ""
+    local label = r.name .. Soft(more .. "  " .. M.When(r.at, now))
+    root:CreateButton(label, function() FillTo(r.name) end)
+  end
+end
+
+local function RecentButton()
+  local b = CreateFrame("Button", "MeioMailRecent", panel)
+  b:SetSize(22, 22)
+  b:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+  b:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
+  b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+  local text = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  text:SetPoint("LEFT", b, "RIGHT", 0, 0)
+  text:SetText("Recent")
+  b:SetHitRectInsets(0, -text:GetStringWidth(), 0, 0)
+  b:SetScript("OnClick", function(self)
+    if MenuUtil and MenuUtil.CreateContextMenu then
+      MenuUtil.CreateContextMenu(self, RecentMenu)
+    end
+  end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine("Recent")
+    GameTooltip:AddLine("Everyone you mailed lately, once each: click a name to fill To",
+      1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", GameTooltip_Hide)
+  return b
 end
 
 -- Blizzard's Inbox row (MailItemTemplate): item button with count, quality border and
@@ -200,6 +258,7 @@ local function Create()
   local sent = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   sent:SetPoint("TOPRIGHT", -18, -40)
   sent:SetText("Sent")
+  RecentButton():SetPoint("LEFT", to, "RIGHT", 24, 0)
 
   local n = math.max(4, math.floor((MailFrame:GetHeight() - TOP - BOTTOM) / ROW_H))
   for i = 1, n do rows[i] = Row(i) end

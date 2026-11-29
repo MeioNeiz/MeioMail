@@ -1,5 +1,10 @@
 # Meio Mail
 
+## 1.2.0
+
+- Recent, above the sent list: everyone you mailed lately, once each (up to 15), with how
+  many mails and when; pick a name to put it in To
+
 ## 1.1.0
 
 - An empty subject fills itself again from the attached item ("Linen Cloth (20)") or the money

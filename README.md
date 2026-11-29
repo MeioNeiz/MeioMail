@@ -19,6 +19,7 @@ send those mats?" or "how much did I give my alt?".
 - Hover a row for everything in it: subject, each item and count, money
 - Click a row to put that name in To again (handy for long "First Last" names)
 - Prev and Next (or the mouse wheel) page back through older mail
+- Recent, above the list: everyone you mailed lately, once each; pick a name to fill To
 - An empty subject fills itself from the item ("Linen Cloth (20)") or the money ("5g 25s"),
   so Send works without typing one. Your own subject always wins
 - Only mail that really went out: a failed send isn't listed
@@ -32,10 +33,6 @@ Settings: Esc > Options > AddOns > MeioMail, or `/meiomail`.
 - `/meiomail panel on|off`: the list beside the mailbox
 - `/meiomail subject on|off`: fill an empty subject from the item or money
 - `/meiomail clear`: forget the sent mail
-
-## Coming soon
-
-- A menu of the people you mailed recently, beside To
 
 ## Install
 
