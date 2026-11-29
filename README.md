@@ -2,7 +2,7 @@
 
 Forever's mailbox stopped filling in the subject, so Send stays grey until you type one. Meio Mail fills it from the item or gold again, and keeps every mail you send beside the mailbox: who to, items, gold and when. Sent gold to the wrong alt, or can't remember if you paid? It's in the list.
 
-For WoW Forever. Does one job: the mail you send.
+For WoW Forever. Does one job: sending mail, with the subject filled in and a record kept.
 
 ![Before: the mailbox's Send tab with Linen Cloth attached, an empty subject and Send greyed
 out; with Meio Mail, the subject reads Linen Cloth (20), Send works, and a list of the mail
