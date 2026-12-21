@@ -85,6 +85,39 @@ function M.Totals(to)
   return t
 end
 
+-- string.lower only touches ASCII; names can hold Latin-1 (É) or Cyrillic (ruRU realms)
+local function Fold(s)
+  return (s:lower():gsub("\195([\128-\158])", function(b)
+    if b ~= "\151" then return "\195" .. string.char(b:byte() + 32) end -- not ×
+  end):gsub("\208([\128-\175])", function(b)
+    local c = b:byte()
+    if c >= 144 and c <= 159 then return "\208" .. string.char(c + 32) end
+    if c >= 160 then return "\209" .. string.char(c - 32) end
+    return "\209" .. string.char(c + 16)
+  end))
+end
+
+-- the log's mails holding every word typed, in who it went to, the subject, the items or who
+-- sent it; the whole log when nothing is typed
+function M.Find(text)
+  local words = {}
+  for w in Fold(text or ""):gmatch("%S+") do words[#words + 1] = w end
+  if #words == 0 then return M.db.sent end
+  local out = {}
+  for _, m in ipairs(M.db.sent) do
+    local parts = { M.To(m), m.subject or "", m.from or "" }
+    for _, it in ipairs(m.items) do
+      parts[#parts + 1] = it.link:match("|h%[(.-)%]|h") or it.link
+    end
+    local hay, all = Fold(table.concat(parts, "\n")), true
+    for _, w in ipairs(words) do
+      if not hay:find(w, 1, true) then all = false break end
+    end
+    if all then out[#out + 1] = m end
+  end
+  return out
+end
+
 function M.Contents(m)
   local parts = {}
   if #m.items == 1 then
@@ -174,6 +207,8 @@ local function Help()
       .. Now(M.db.panel ~= false),
     "  |cffffd100/meiomail subject on||off|r - an empty subject fills from the item or money"
       .. Now(M.db.subject ~= false),
+    "  |cffffd100/meiomail search on||off|r - a search box under the sent mail"
+      .. Now(M.db.search == true),
     "  |cffffd100/meiomail clear|r - forget the sent mail",
     "  Settings: Esc > Options > AddOns > MeioMail (|cffffd100/meiomail settings|r)",
   }) do Line(l) end
@@ -203,6 +238,12 @@ local function Command(msg)
     if arg == "on" then on = true elseif arg == "off" then on = false else on = not on end
     M.db.subject = on
     Print("subject from item or money " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
+  elseif cmd == "search" then
+    local on = M.db.search == true
+    if arg == "on" then on = true elseif arg == "off" then on = false else on = not on end
+    M.db.search = on
+    Print("search box under the sent mail " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
+    M.Changed()
   elseif cmd == "clear" then
     wipe(M.db.sent)
     Print("sent mail forgotten")
@@ -239,6 +280,7 @@ local handlers = {
       M.db.chars = nil
       for _, m in ipairs(M.db.sent) do m.arrives, m.own = nil, nil end
       if M.db.panel == nil then M.db.panel = true end
+      if M.db.search == nil then M.db.search = false end
       if M.db.subject == nil then M.db.subject = true end
       Prune()
     end

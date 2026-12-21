@@ -33,6 +33,8 @@ Settings: Esc > Options > AddOns > MeioMail, or `/meiomail`. New extras start of
 - `/sent`: the mail you sent, in chat
 - `/meiomail panel on|off`: the list beside the mailbox
 - `/meiomail subject on|off`: fill an empty subject from the item or money
+- `/meiomail search on|off`: a search box under the list, by name, item or subject (off by
+  default)
 - `/meiomail clear`: forget the sent mail
 
 ## Install

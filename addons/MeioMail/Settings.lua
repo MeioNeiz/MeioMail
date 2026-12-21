@@ -14,6 +14,13 @@ function M.RegisterSettings()
   if panel.SetValueChangedCallback then
     panel:SetValueChangedCallback(function() M.Changed() end)
   end
+  local search = Settings.RegisterAddOnSetting(category, "MEIOMAIL_SEARCH", "search", M.db,
+    Settings.VarType.Boolean, "Search sent mail", false)
+  Settings.CreateCheckbox(category, search, "A search box under the list: type a name, an "
+    .. "item or a word from the subject to see only that mail. /meiomail search on||off")
+  if search.SetValueChangedCallback then
+    search:SetValueChangedCallback(function() M.Changed() end)
+  end
   local subject = Settings.RegisterAddOnSetting(category, "MEIOMAIL_SUBJECT", "subject", M.db,
     Settings.VarType.Boolean, "Fill the subject", true)
   Settings.CreateCheckbox(category, subject, "An empty subject fills with the item you "

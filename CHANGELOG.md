@@ -1,5 +1,10 @@
 # Meio Mail
 
+## 1.4.0
+
+- New, off at first: a search box under the sent list. Type a name, an item or a word from the
+  subject to see only that mail (`/meiomail search on`, or the Search sent mail setting)
+
 ## 1.3.0
 
 - Hover a sent row for the total you sent that person: how many mails, the gold and the items

@@ -9,7 +9,7 @@ local RECENT_MAX = 15
 -- Blizzard's colour for read mail in the Inbox
 local SOFT = 0.75
 
-local panel, empty, prevButton, nextButton
+local panel, empty, prevButton, nextButton, searchBox
 local page = 1
 local rows = {}
 
@@ -183,17 +183,19 @@ local function Anchor()
 end
 
 function M.Refresh()
-  if not panel then return end
+  if not empty then return end -- made last: typing events can come while the panel is built
   panel:SetShown(M.db.panel ~= false)
   if not panel:IsVisible() then return end
   local now, me = time(), UnitName("player")
-  local pages = math.max(1, math.ceil(#M.db.sent / #rows))
+  searchBox:SetShown(M.db.search == true)
+  local list = M.Find(M.db.search == true and searchBox:GetText() or "")
+  local pages = math.max(1, math.ceil(#list / #rows))
   page = math.min(page, pages)
   prevButton:SetEnabled(page > 1)
   nextButton:SetEnabled(page < pages)
   local first = (page - 1) * #rows
   for i, row in ipairs(rows) do
-    local m = M.db.sent[first + i]
+    local m = list[first + i]
     row.mail = m
     row:SetShown(m ~= nil)
     if m then
@@ -212,7 +214,8 @@ function M.Refresh()
       Icon(row, m)
     end
   end
-  empty:SetShown(#M.db.sent == 0)
+  empty:SetText(#M.db.sent == 0 and "Mail you send shows here." or "No sent mail matches.")
+  empty:SetShown(#list == 0)
   local owner = GameTooltip:IsShown() and GameTooltip:GetOwner()
   for _, row in ipairs(rows) do
     if owner == row then Tooltip(row) end
@@ -274,6 +277,14 @@ local function Create()
   for i = 1, n do rows[i] = Row(i) end
   prevButton = PageButton("Prev", -1)
   nextButton = PageButton("Next", 1)
+  searchBox = CreateFrame("EditBox", "MeioMailSearch", panel, "SearchBoxTemplate")
+  searchBox:SetSize(128, 20)
+  searchBox:SetPoint("BOTTOM", 4, 16)
+  searchBox:SetAutoFocus(false)
+  searchBox:HookScript("OnTextChanged", function()
+    page = 1
+    M.Refresh()
+  end)
   panel:EnableMouseWheel(true)
   panel:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
 
@@ -281,9 +292,13 @@ local function Create()
   empty:SetPoint("TOPLEFT", 20, -TOP - 8)
   empty:SetPoint("RIGHT", -20, 0)
   empty:SetJustifyH("LEFT")
-  empty:SetText("Mail you send shows here.")
 
-  panel:SetScript("OnShow", function() page = 1 Anchor() M.Refresh() end)
+  panel:SetScript("OnShow", function()
+    page = 1
+    searchBox:SetText("")
+    Anchor()
+    M.Refresh()
+  end)
   if OpenMailFrame then
     OpenMailFrame:HookScript("OnShow", Anchor)
     OpenMailFrame:HookScript("OnHide", Anchor)
